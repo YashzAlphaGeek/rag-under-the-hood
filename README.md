@@ -1,7 +1,59 @@
 # rag-under-the-hood
 
 Hands-on, framework-free modules that build a Retrieval-Augmented Generation
-system from the ground up.
+system from the ground up - with a specific target use case in mind.
+
+## Purpose
+
+Engineering teams in automotive, medical, and PLM programs sit on top of
+enormous amounts of structured text: **IBM DOORS requirements**, **Cameo /
+SysML model documentation**, **ARXML descriptors**, **ASPICE** and **ISO
+26262** artifacts, change tickets in CodeBeamer, architectural decision
+records, review minutes. Most of this content is still searched with
+keyword `grep`, so the people who actually need to find *"the three
+requirements most relevant to this airbag ECU change"* either know the
+exact wording the author used, or they ask a colleague.
+
+This repo builds a Retrieval-Augmented Generation (RAG) system **from
+scratch** (no LangChain, no LlamaIndex, no cloud) targeting exactly that
+problem.
+
+## Problem statement
+
+> Given a corpus of engineering artifacts - requirements (DOORS /
+> CodeBeamer), SysML / Cameo model text, ARXML descriptors, ASPICE &
+> safety documentation - and an engineer's natural-language question
+> such as *"what are the airbag-deployment requirements that apply to
+> ECU-07?"*, return the top-K most semantically relevant artifacts and,
+> eventually, a grounded natural-language answer with citations back
+> to the source artifact and its ID.
+
+### Why this matters in practice
+
+- **Requirement-to-component linking** (cf. the ALM-PLM continuity work
+  between CodeBeamer and 3DEXPERIENCE) fails when the engineer can't
+  find the right requirement to link to. Semantic retrieval closes
+  that gap.
+- **Cross-tool traceability** (cf. DOORS Next ↔ Rhapsody) depends on
+  matching requirement intent to architectural element - a vector
+  similarity problem, not a string-match problem.
+- **Governed multi-agent MBSE tooling** - the kind that cleans and
+  migrates large Cameo models - needs a retrieval layer underneath it.
+  This repo *is* that retrieval layer.
+
+## Scope
+
+| Phase | Module | Goal |
+| ----- | ------ | ---- |
+| **1 (now)** | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
+| 2 (next) | *tbd* | Domain-aware chunking for SysML / ARXML / DOORS exports |
+| 3 | *tbd* | Metadata filtering (artifact type, project, safety level) + reranking |
+| 4 | *tbd* | Grounded answer generation with artifact-ID citations |
+| 5 | *tbd* | Governed retrieval-backed agent for Cameo model cleanup |
+
+Phase 1 is deliberately small: a generic sample corpus and zero
+engineering-artifact plumbing, so the plumbing stays visible. Later
+phases layer the MBSE-specific concerns on top.
 
 ## Modules
 
