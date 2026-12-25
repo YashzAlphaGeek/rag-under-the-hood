@@ -33,6 +33,43 @@ A full RAG system has three distinct pieces. Each does one job and only one job 
 | **Vector Database**| Stores and searches vectors             | ChromaDB                 |
 | **Chat Model**     | Generates human-readable responses      | Claude, GPT, Llama, etc. |
 
+## How these components fit together
+
+In a RAG system, documents are converted into numerical vectors called **embeddings** using an **embedding model** - either through an external provider like OpenAI, or through ChromaDB's built-in **embedding function**, which uses a local model such as `all-MiniLM-L6-v2` by default. These embeddings, along with the original text and metadata, are stored in **ChromaDB** for efficient similarity search.
+
+When a user submits a natural-language query, the **same** embedding model (or a compatible query encoder) converts the query into a vector, which ChromaDB uses to retrieve semantically relevant documents. The retrieved text and the original question are then passed to a **chat model (LLM)** - such as an OpenAI GPT model - to generate a context-aware response.
+
+In one line:
+
+> The **embedding model** generates vectors, the **embedding function** connects the model to ChromaDB, **ChromaDB** stores and retrieves information, and the **chat model** generates the final answer.
+
+```mermaid
+flowchart LR
+    %% Indexing path
+    D[Documents]:::io --> EF1[Embedding Function]:::glue
+    EF1 --> EM1[Embedding Model<br/>all-MiniLM-L6-v2]:::model
+    EM1 --> V1[Document Vectors]:::data
+    V1 --> DB[(ChromaDB)]:::store
+
+    %% Query path
+    Q[User Query]:::io --> EF2[Embedding Function]:::glue
+    EF2 --> EM2[Embedding Model<br/>same model]:::model
+    EM2 --> V2[Query Vector]:::data
+    V2 --> DB
+    DB --> RD[Retrieved Docs]:::data
+    RD --> LLM[Chat Model<br/>GPT / Claude / Llama]:::model
+    Q -. original question .-> LLM
+    LLM --> A[Context-aware Answer]:::io
+
+    classDef model fill:#DAE8FC,stroke:#6C8EBF,color:#000
+    classDef store fill:#FFF2CC,stroke:#D6B656,color:#000
+    classDef glue  fill:#F8CECC,stroke:#B85450,color:#000
+    classDef data  fill:#E1D5E7,stroke:#9673A6,color:#000
+    classDef io    fill:#D5E8D4,stroke:#82B366,color:#000
+```
+
+<sub>Blue = models (do the thinking) &nbsp;•&nbsp; Yellow = vector database (stores and searches) &nbsp;•&nbsp; Red = embedding function (the glue) &nbsp;•&nbsp; Purple = intermediate data (vectors / retrieved chunks) &nbsp;•&nbsp; Green = user-facing input/output.</sub>
+
 ## Vector Databases
 
 A **vector database** is a database purpose-built to store and query high-dimensional vectors (embeddings). Instead of exact-match lookups like a traditional database, it finds entries that are *semantically similar* to a query vector.
