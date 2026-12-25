@@ -23,6 +23,16 @@ In short: **Retrieve → Add → Generate**.
 
 This pattern lets an LLM answer questions using knowledge it wasn't trained on, stay up to date with changing information, and ground its responses in verifiable sources.
 
+## The three components of a RAG system
+
+A full RAG system has three distinct pieces. Each does one job and only one job — a lot of early confusion comes from blurring "the model that embeds" with "the model that answers."
+
+| Component          | Job                                     | Example                  |
+| ------------------ | --------------------------------------- | ------------------------ |
+| **Embedding Model**| Generates vectors from text             | `all-MiniLM-L6-v2`       |
+| **Vector Database**| Stores and searches vectors             | ChromaDB                 |
+| **Chat Model**     | Generates human-readable responses      | Claude, GPT, Llama, etc. |
+
 ## Vector Databases
 
 A **vector database** is a database purpose-built to store and query high-dimensional vectors (embeddings). Instead of exact-match lookups like a traditional database, it finds entries that are *semantically similar* to a query vector.
