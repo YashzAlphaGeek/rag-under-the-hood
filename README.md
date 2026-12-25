@@ -1,5 +1,14 @@
 # rag-under-the-hood
 
+Hands-on, framework-free modules that build a Retrieval-Augmented Generation
+system from the ground up.
+
+## Modules
+
+| # | Module | What you learn |
+| - | ------ | -------------- |
+| 01 | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Embeddings, ChromaDB, semantic search |
+
 ## What is RAG?
 
 **RAG** stands for **Retrieval-Augmented Generation**.
