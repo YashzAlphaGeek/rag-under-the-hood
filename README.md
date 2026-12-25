@@ -98,5 +98,3 @@ User Query ─► Embedding ─► Similarity Search ─────┘
                               ▼
                         LLM (with context) ─► Answer
 ```
-
-> **Screenshots:** When the OneNote diagrams are exported, drop them into `docs/images/` using the filenames listed in [`docs/images/README.md`](docs/images/README.md) and add the matching `![alt](docs/images/<name>.png)` references back into this README.
