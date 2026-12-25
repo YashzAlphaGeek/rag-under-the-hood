@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<REQ-IF xmlns="http://www.omg.org/spec/ReqIF/20110401/reqif.xsd">
+  <CORE-CONTENT>
+    <REQ-IF-CONTENT>
+      <SPEC-OBJECTS>
+
+        <SPEC-OBJECT IDENTIFIER="REQ-SAF-0012">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Driver airbag deployment timing">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TITLE</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="The driver airbag shall deploy within 30 milliseconds of a frontal crash signal exceeding 20 g longitudinal acceleration. The deployment command shall be issued by the Airbag Control Unit over the dedicated squib line.">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TEXT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="D">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>ASIL</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="airbag">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>PROJECT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+          </VALUES>
+        </SPEC-OBJECT>
+
+        <SPEC-OBJECT IDENTIFIER="REQ-SAF-0045">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Airbag control unit self-diagnosis">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TITLE</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="The Airbag Control Unit shall perform self-diagnosis every 100 milliseconds. On detection of a squib circuit open or short, it shall illuminate the airbag warning lamp and log a diagnostic trouble code within 200 milliseconds.">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TEXT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="D">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>ASIL</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="airbag">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>PROJECT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+          </VALUES>
+        </SPEC-OBJECT>
+
+        <SPEC-OBJECT IDENTIFIER="REQ-SAF-0046">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Passenger airbag suppression">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TITLE</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="The passenger airbag shall be inhibited when the occupant classification system detects a child restraint seat or an empty seat. Suppression status shall be indicated to the driver via a dedicated tell-tale lamp.">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TEXT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="D">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>ASIL</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="airbag">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>PROJECT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+          </VALUES>
+        </SPEC-OBJECT>
+
+        <SPEC-OBJECT IDENTIFIER="REQ-ADAS-0101">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Lane centering accuracy">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TITLE</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="The Automated Lane Keeping System shall maintain the vehicle within 20 centimetres of lane centre at speeds up to 60 km/h on roads with clearly visible lane markings. Driver override via steering torque above 3 Nm shall transition the function to Standby within 200 ms.">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TEXT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="C">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>ASIL</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="alks">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>PROJECT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+          </VALUES>
+        </SPEC-OBJECT>
+
+        <SPEC-OBJECT IDENTIFIER="REQ-ADAS-0102">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Lane keeping driver handover">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TITLE</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="If the Automated Lane Keeping System cannot determine lane markings for more than 2 seconds, the function shall request driver takeover with escalating visual and acoustic warnings and shall transition to Standby within 4 seconds.">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TEXT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="C">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>ASIL</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="alks">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>PROJECT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+          </VALUES>
+        </SPEC-OBJECT>
+
+        <SPEC-OBJECT IDENTIFIER="REQ-PWR-0033">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Gear shift timing">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TITLE</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="Automatic transmission gear state transitions shall complete within 400 milliseconds under all defined load and temperature conditions. The current gear state shall be published on the vehicle bus at 20 Hz.">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>TEXT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="B">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>ASIL</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="powertrain">
+              <DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>PROJECT</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION>
+            </ATTRIBUTE-VALUE-STRING>
+          </VALUES>
+        </SPEC-OBJECT>
+
+      </SPEC-OBJECTS>
+    </REQ-IF-CONTENT>
+  </CORE-CONTENT>
+</REQ-IF>

@@ -1,0 +1,19 @@
+Airbag architecture review - minutes
+
+The review covered the driver and passenger airbag deployment paths, the
+Airbag Control Unit self-diagnostic strategy, and the passenger suppression
+logic bound to the occupant classification system.
+
+Open items for the next session: confirm the 30 ms deployment deadline is
+met worst case across all crash sensor failure modes, and clarify how the
+tell-tale lamp behaves when the occupant classification sensor is itself
+in a degraded state.
+
+Deployment timing was confirmed via simulation at 28 ms worst case, which
+leaves 2 ms of margin against REQ-SAF-0012. The team agreed to add a
+regression test harness so future changes cannot silently erode this
+margin.
+
+The next review will focus on the ALKS lane centering and handover
+requirements, specifically how driver override torque thresholds interact
+with the state machine in SYSML-LANE-CTRL.

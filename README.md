@@ -47,8 +47,8 @@ problem.
 | ----- | ------ | ---- |
 | **1 (done)** | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
 | **2 (done)** | [`02-mbse-requirements/`](02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
-| 3 (next) | *tbd* | Domain-aware chunking for real SysML / ARXML / DOORS exports + reranking |
-| 4 | *tbd* | Grounded answer generation with artifact-ID citations |
+| **3 (done)** | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF-aware chunking + hybrid reranking (vector similarity fused with BM25 via weighted normalized scores). |
+| 4 (next) | *tbd* | Grounded answer generation with artifact-ID citations |
 | 5 | *tbd* | Governed retrieval-backed agent for Cameo model cleanup |
 
 Phase 1 is the plumbing on a generic corpus. Phase 2 is that same
@@ -62,6 +62,7 @@ reranking, grounded answers, and agent control on top.
 | - | ------ | -------------- |
 | 01 | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Embeddings, ChromaDB, semantic search |
 | 02 | [`02-mbse-requirements/`](02-mbse-requirements/) | Semantic retrieval over DOORS / SysML / ARXML / ASPICE artifacts with metadata filters and citations |
+| 03 | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF chunker, paragraph chunker, hybrid vector+BM25 reranking |
 
 ## What is RAG?
 

@@ -1,0 +1,7 @@
+chromadb>=0.5.0
+# tokenizers 1.0 renamed Tokenizer.enable_truncation; ChromaDB's bundled ONNX
+# embedding function still uses the old name. Pin until ChromaDB catches up.
+tokenizers<1.0
+# Pure-Python BM25 for the lexical half of the hybrid reranker.
+rank_bm25>=0.2.2
+pytest>=8.0.0
