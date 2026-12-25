@@ -45,21 +45,23 @@ problem.
 
 | Phase | Module | Goal |
 | ----- | ------ | ---- |
-| **1 (now)** | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
-| 2 (next) | *tbd* | Domain-aware chunking for SysML / ARXML / DOORS exports |
-| 3 | *tbd* | Metadata filtering (artifact type, project, safety level) + reranking |
+| **1 (done)** | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
+| **2 (done)** | [`02-mbse-requirements/`](02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
+| 3 (next) | *tbd* | Domain-aware chunking for real SysML / ARXML / DOORS exports + reranking |
 | 4 | *tbd* | Grounded answer generation with artifact-ID citations |
 | 5 | *tbd* | Governed retrieval-backed agent for Cameo model cleanup |
 
-Phase 1 is deliberately small: a generic sample corpus and zero
-engineering-artifact plumbing, so the plumbing stays visible. Later
-phases layer the MBSE-specific concerns on top.
+Phase 1 is the plumbing on a generic corpus. Phase 2 is that same
+plumbing pointed at a realistic engineering corpus so the retrieval
+behavior is meaningful end-to-end. Later phases layer chunking,
+reranking, grounded answers, and agent control on top.
 
 ## Modules
 
 | # | Module | What you learn |
 | - | ------ | -------------- |
 | 01 | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Embeddings, ChromaDB, semantic search |
+| 02 | [`02-mbse-requirements/`](02-mbse-requirements/) | Semantic retrieval over DOORS / SysML / ARXML / ASPICE artifacts with metadata filters and citations |
 
 ## What is RAG?
 
