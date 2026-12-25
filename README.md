@@ -188,6 +188,79 @@ Query  ──►  Embedding Model  ──►  Query Vector  ──►  Nearest-N
 
 The same embedding model must be used for both indexing and querying so the vectors live in a comparable space.
 
+### Similarity metrics - how "nearest" is defined
+
+When a vector database searches for the "nearest" vector to a query, "nearest" is not self-evident. The collection has to be configured with a specific **distance metric**, and the right metric depends on what the vectors are supposed to capture.
+
+| Metric | What it measures | Range | Best for |
+| ------ | ---------------- | ----- | -------- |
+| **Cosine similarity** | Direction only (angle between vectors) | $[-1, 1]$ | Text search / RAG |
+| **Dot product** | Direction **and** magnitude | $(-\infty, \infty)$ | Normalized embeddings, recommender systems |
+| **Euclidean (L2)** | Positional distance in space | $[0, \infty)$ | Image retrieval, clustering |
+
+#### Cosine similarity (text default)
+
+Angle only, length ignored. Perfect for text embeddings, where meaning is encoded in direction, not magnitude.
+
+$$
+\cos(\theta) = \frac{\vec{A} \cdot \vec{B}}{\|\vec{A}\| \; \|\vec{B}\|}
+$$
+
+Reading the three interesting cases:
+
+- $\cos(\theta) \approx 1$ - vectors point the same way - **similar**
+- $\cos(\theta) = 0$ - vectors are perpendicular - **unrelated**
+- $\cos(\theta) = -1$ - vectors point opposite ways - **opposite**
+
+ChromaDB returns the **cosine distance**, which is simply $1 - \cos(\theta)$, so **lower = closer in meaning**. That's why every module in this repo prints `distance` as a "lower is better" number.
+
+#### Dot product
+
+Captures both direction and magnitude:
+
+$$
+\vec{A} \cdot \vec{B} = \|\vec{A}\| \; \|\vec{B}\| \; \cos(\theta)
+$$
+
+For *unit-length* embeddings ($\|\vec{A}\| = \|\vec{B}\| = 1$) dot product and cosine similarity are equivalent. Modern text encoders like `all-MiniLM-L6-v2` produce effectively unit-normalized outputs, which is why cosine and dot product usually rank identically in RAG - we pick cosine as the safe default.
+
+#### Euclidean (L2) distance
+
+Straight-line distance between two points in the embedding space:
+
+$$
+d(\vec{A}, \vec{B}) = \sqrt{\sum_{i=1}^{n} (A_i - B_i)^2}
+$$
+
+Appropriate when *where* a vector sits matters (image embeddings, clustering). Less ideal for semantic text search, where two sentences can mean the same thing but land at very different distances from the origin.
+
+#### Angle intuition
+
+```
+cos(0°) =  1       cos(90°) = 0            cos(180°) = -1
+                                                             
+     A ─────► B       A                      A ◄───── B      
+                      │                                      
+ (same direction)     │                   (opposite)         
+                      ▼                                      
+                      B                                      
+                (perpendicular)                              
+```
+
+#### What this repo configures
+
+Every collection in modules 01, 02, and 03 is created with:
+
+```python
+collection = client.get_or_create_collection(
+    name=...,
+    embedding_function=...,
+    metadata={"hnsw:space": "cosine"},
+)
+```
+
+so `distance` in every CLI output is cosine distance, and `similarity` is $1 - \text{distance}$.
+
 ### RAG pipeline with a vector database
 
 **Indexing pipeline:**
