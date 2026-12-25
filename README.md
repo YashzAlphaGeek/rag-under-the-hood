@@ -33,42 +33,76 @@ A full RAG system has three distinct pieces. Each does one job and only one job 
 | **Vector Database**| Stores and searches vectors             | ChromaDB                 |
 | **Chat Model**     | Generates human-readable responses      | Claude, GPT, Llama, etc. |
 
-## How these components fit together
+## How these components fit together (end-to-end)
 
-In a RAG system, documents are converted into numerical vectors called **embeddings** using an **embedding model** - either through an external provider like OpenAI, or through ChromaDB's built-in **embedding function**, which uses a local model such as `all-MiniLM-L6-v2` by default. These embeddings, along with the original text and metadata, are stored in **ChromaDB** for efficient similarity search.
+A RAG system is a pipeline of small, well-defined stages. The important thing is to see what *moves* between stages - text, vectors, or a prompt - because confusing those is the fastest way to misunderstand RAG.
 
-When a user submits a natural-language query, the **same** embedding model (or a compatible query encoder) converts the query into a vector, which ChromaDB uses to retrieve semantically relevant documents. The retrieved text and the original question are then passed to a **chat model (LLM)** - such as an OpenAI GPT model - to generate a context-aware response.
+### Indexing phase (one-time, per document)
 
-In one line:
+1. **Ingestion & chunking.** Source documents are ingested, parsed, and optionally divided into smaller segments called **document chunks**. Chunking matters because embedding models have a fixed input window and because smaller, focused chunks tend to retrieve more cleanly.
+2. **Embedding.** Each document (or chunk) is transformed into a numerical vector called an **embedding** using a trained **embedding model** - either from an external provider such as OpenAI, or through ChromaDB's built-in **embedding function**, which uses the local `all-MiniLM-L6-v2` model by default. These embeddings represent the semantic characteristics of the source text as points inside a high-dimensional **embedding space** (also called a vector space).
+3. **Storage.** The embeddings are stored and indexed in a **vector database** (vector store) such as ChromaDB, along with the corresponding original text, unique identifiers, and optional metadata.
 
-> The **embedding model** generates vectors, the **embedding function** connects the model to ChromaDB, **ChromaDB** stores and retrieves information, and the **chat model** generates the final answer.
+### Query phase (per user question)
+
+4. **Query embedding.** When a user submits a natural-language query, the **same** embedding model (or a compatible query encoder) converts the question into a **query embedding** that lives in the same embedding space as the stored document vectors - which is what makes meaningful comparison possible.
+5. **Similarity search.** ChromaDB performs **vector similarity search**, typically a nearest-neighbor algorithm with a configured distance metric such as **cosine distance** or **Euclidean distance**, to identify and rank the most semantically similar document embeddings.
+6. **Top-K retrieval.** Based on the configured **Top-K** parameter, the system returns the K highest-ranked documents or chunks. A higher similarity ranking indicates *semantic proximity*, **not** factual correctness - so additional techniques such as **metadata filtering**, **reranking**, and **source validation** are often layered on top to improve relevance and reliability.
+7. **Augmented prompt.** The **original textual content** of the selected documents (not their numerical vectors) is combined with the user's original question and any system instructions to construct an **augmented prompt**.
+8. **Generation.** The augmented prompt is passed to a **chat model (Large Language Model, or LLM)** such as an OpenAI GPT model. The LLM interprets the retrieved context, identifies relevant information, and produces a natural-language response. The LLM may synthesize information across multiple retrieved documents rather than picking just the top one, but it cannot automatically guarantee factual correctness if the sources are incomplete or contradictory.
+
+### Who owns what
+
+| Component            | Responsibility                                                        |
+| -------------------- | --------------------------------------------------------------------- |
+| **Embedding model**  | Generates vector representations of text                              |
+| **Embedding function** | Provides the interface between the model and ChromaDB               |
+| **Embedding space**  | Defines the mathematical representation shared by all those vectors   |
+| **ChromaDB**         | Stores, indexes, and retrieves the vectors                            |
+| **Retrieval pipeline** | Selects (and optionally filters / reranks) relevant source content  |
+| **Chat model (LLM)** | Generates the final, context-grounded answer                          |
 
 ```mermaid
-flowchart LR
-    %% Indexing path
-    D[Documents]:::io --> EF1[Embedding Function]:::glue
-    EF1 --> EM1[Embedding Model<br/>all-MiniLM-L6-v2]:::model
-    EM1 --> V1[Document Vectors]:::data
-    V1 --> DB[(ChromaDB)]:::store
+flowchart TB
+    %% ============== INDEXING ==============
+    subgraph IDX["Indexing pipeline (one-time, per document)"]
+        direction LR
+        D[Source Documents]:::io --> P[Parse]:::op
+        P --> CH[Document Chunks]:::data
+        CH --> EF1[Embedding Function]:::glue
+        EF1 --> EM1[Embedding Model<br/>all-MiniLM-L6-v2]:::model
+        EM1 --> V1[Document Vectors<br/>in embedding space]:::data
+    end
 
-    %% Query path
-    Q[User Query]:::io --> EF2[Embedding Function]:::glue
-    EF2 --> EM2[Embedding Model<br/>same model]:::model
-    EM2 --> V2[Query Vector]:::data
-    V2 --> DB
-    DB --> RD[Retrieved Docs]:::data
-    RD --> LLM[Chat Model<br/>GPT / Claude / Llama]:::model
-    Q -. original question .-> LLM
-    LLM --> A[Context-aware Answer]:::io
+    V1 --> DB[(ChromaDB<br/>vectors + text + IDs + metadata)]:::store
 
+    %% ============== QUERY ==============
+    subgraph QRY["Query pipeline (per user question)"]
+        direction LR
+        Q[User Query]:::io --> EF2[Embedding Function]:::glue
+        EF2 --> EM2[Embedding Model<br/>same model]:::model
+        EM2 --> V2[Query Vector]:::data
+    end
+
+    V2 --> SIM{{Similarity Search<br/>cosine / euclidean}}:::op
+    DB --> SIM
+    SIM --> TOPK[Top-K Retrieved Chunks<br/>original text, not vectors]:::data
+    TOPK --> FILT[Optional: metadata filter<br/>rerank + source validation]:::op
+    FILT --> AUG[Augmented Prompt<br/>question + context + instructions]:::data
+    Q -. original question .-> AUG
+    AUG --> LLM[Chat Model / LLM<br/>GPT / Claude / Llama]:::model
+    LLM --> ANS[Context-grounded Answer]:::io
+
+    %% ============== STYLES ==============
     classDef model fill:#DAE8FC,stroke:#6C8EBF,color:#000
     classDef store fill:#FFF2CC,stroke:#D6B656,color:#000
     classDef glue  fill:#F8CECC,stroke:#B85450,color:#000
     classDef data  fill:#E1D5E7,stroke:#9673A6,color:#000
     classDef io    fill:#D5E8D4,stroke:#82B366,color:#000
+    classDef op    fill:#FFE6CC,stroke:#D79B00,color:#000
 ```
 
-<sub>Blue = models (do the thinking) &nbsp;•&nbsp; Yellow = vector database (stores and searches) &nbsp;•&nbsp; Red = embedding function (the glue) &nbsp;•&nbsp; Purple = intermediate data (vectors / retrieved chunks) &nbsp;•&nbsp; Green = user-facing input/output.</sub>
+<sub>Blue = models (embedding & chat) &nbsp;•&nbsp; Yellow = vector database &nbsp;•&nbsp; Red = embedding function (glue) &nbsp;•&nbsp; Purple = intermediate data (chunks, vectors, prompt) &nbsp;•&nbsp; Orange = operations (parse, search, filter) &nbsp;•&nbsp; Green = user-facing input/output.</sub>
 
 ## Vector Databases
 
