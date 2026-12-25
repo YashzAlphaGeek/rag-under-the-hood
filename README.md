@@ -18,8 +18,6 @@ This pattern lets an LLM answer questions using knowledge it wasn't trained on, 
 
 A **vector database** is a database purpose-built to store and query high-dimensional vectors (embeddings). Instead of exact-match lookups like a traditional database, it finds entries that are *semantically similar* to a query vector.
 
-![Vector DB overview](docs/images/vector-db-overview.png)
-
 ### Why vector databases matter
 
 They provide an efficient representation of complex data by focusing on:
@@ -45,8 +43,6 @@ Query  ──►  Embedding Model  ──►  Query Vector  ──►  Nearest-N
 
 The same embedding model must be used for both indexing and querying so the vectors live in a comparable space.
 
-![Vector representation](docs/images/vector-representation.png)
-
 ### RAG pipeline with a vector database
 
 **Indexing pipeline:**
@@ -60,8 +56,6 @@ Documents  ──►  Chunks  ──►  Embeddings  ──►  Vector DB
 ```
 Question  ──►  Embed  ──►  Search  ──►  Retrieve  ──►  LLM  ──►  Answer
 ```
-
-![RAG pipeline](docs/images/rag-pipeline.png)
 
 A few practical rules of thumb:
 
@@ -86,8 +80,6 @@ Modern embedding models are built on the **Transformer** architecture:
 - **Self-attention** — lets each token attend to every other token to capture context.
 - **Decoder** — generates output tokens (used in generative LLMs; pure embedding models often use encoder-only variants).
 
-![Transformer architecture](docs/images/transformer-architecture.png)
-
 ### Example: Chroma workflow
 
 [Chroma](https://www.trychroma.com/) is a popular open-source vector database often used in RAG prototypes.
@@ -107,6 +99,4 @@ User Query ─► Embedding ─► Similarity Search ─────┘
                         LLM (with context) ─► Answer
 ```
 
-![Chroma workflow](docs/images/chroma-workflow.png)
-
-> **Note on screenshots:** Image references above point to `docs/images/`. Drop the exported OneNote screenshots there using the filenames listed in [`docs/images/README.md`](docs/images/README.md) and they will render automatically.
+> **Screenshots:** When the OneNote diagrams are exported, drop them into `docs/images/` using the filenames listed in [`docs/images/README.md`](docs/images/README.md) and add the matching `![alt](docs/images/<name>.png)` references back into this README.
