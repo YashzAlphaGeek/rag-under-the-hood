@@ -30,7 +30,7 @@ def generate_embedding(text: str) -> EmbeddingPreview:
     embed_fn = get_embedding_function()
     # ChromaDB's embedding functions are batch-oriented; wrap/unwrap the list.
     vectors: Sequence[Sequence[float]] = embed_fn([text])
-    # ONNX backend returns numpy arrays — cast to plain Python floats so the
+    # ONNX backend returns numpy arrays - cast to plain Python floats so the
     # CLI preview isn't noisy with `np.float32(...)` wrappers.
     vector = [float(v) for v in vectors[0]]
     return EmbeddingPreview(

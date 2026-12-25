@@ -1,4 +1,4 @@
-# 01 — ChromaDB Foundations
+# 01 - ChromaDB Foundations
 
 Phase 1 of a hands-on journey into Retrieval-Augmented Generation (RAG). This
 module intentionally stops short of calling any LLM. The goal is to understand
@@ -18,7 +18,7 @@ You get a small, framework-free Python app that lets you:
 - Generate an embedding for any text you type, and see its dimensions.
 - Inspect the raw vector that was stored for a given document.
 - Run a semantic search: ask a question in natural language, and watch the
-  database return the most relevant documents — even when they share zero
+  database return the most relevant documents - even when they share zero
   keywords with the query.
 
 No LangChain, no LlamaIndex, no cloud APIs, no Docker. Just Python, ChromaDB,
@@ -119,7 +119,7 @@ You will see:
 
 ```
 ========================================================
- ChromaDB Foundations — Interactive CLI
+ ChromaDB Foundations - Interactive CLI
 ========================================================
  1. Ingest sample documents
  2. View stored documents
@@ -161,7 +161,7 @@ ChromaDB, embeddings, Spring Boot). Internally:
 1. The embedding function runs on each document.
 2. ChromaDB stores the vector, the original text, and an ID, all in the same
    row.
-3. Re-running option 1 is safe — `upsert` with stable IDs means no duplicates.
+3. Re-running option 1 is safe - `upsert` with stable IDs means no duplicates.
 
 Option **2** lists them back. Option **4** prints the raw embedding that was
 stored for a particular document ID.
@@ -223,8 +223,8 @@ distance = 1 - cosine_similarity(query_vec, doc_vec)
 
 1. Run the app, choose **1** to ingest, then **6** to confirm the count.
 2. Exit with **7**. The CLI explicitly leaves `./chroma_data` intact.
-3. Run the app again. Choose **6** — the count is still the same.
-4. Choose **5** without re-ingesting — the search still works. The vectors
+3. Run the app again. Choose **6** - the count is still the same.
+4. Choose **5** without re-ingesting - the search still works. The vectors
    and their text came back from disk.
 
 Behind the scenes, `PersistentClient` reads/writes SQLite + HNSW index files
@@ -239,7 +239,7 @@ A full happy-path walkthrough:
 $ python -m src.main
 ...
 Choose an option [1-7]: 1
-Ingesting sample documents (upsert — no duplicates)...
+Ingesting sample documents (upsert - no duplicates)...
 Done. Collection now holds 5 documents.
 
 Choose an option [1-7]: 3
@@ -255,7 +255,7 @@ Top 3 matches ...
    ...
 
 Choose an option [1-7]: 7
-Bye — your data stays on disk in ./chroma_data.
+Bye - your data stays on disk in ./chroma_data.
 ```
 
 ## 14. Running the tests
@@ -275,10 +275,10 @@ handling, duplicate prevention, and persistence across client re-init.
 
 - **First run is slow / seems to hang.** The `all-MiniLM-L6-v2` model is
   downloading (~90 MB). Subsequent runs reuse the local cache and are fast.
-- **`ModuleNotFoundError: src`** — run from the `01-chromadb-foundations/`
+- **`ModuleNotFoundError: src`** - run from the `01-chromadb-foundations/`
   directory, not from the repo root. Or use `python -m src.main`, not
   `python src/main.py`.
-- **`No module named 'chromadb'`** — activate your virtualenv and
+- **`No module named 'chromadb'`** - activate your virtualenv and
   `pip install -r requirements.txt`.
 - **I want to start from scratch.** Delete the `chroma_data/` folder. Next
   run will create an empty collection.

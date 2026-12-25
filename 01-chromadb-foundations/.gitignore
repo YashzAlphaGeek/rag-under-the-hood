@@ -1,4 +1,4 @@
-# Local ChromaDB persistent data — do not commit
+# Local ChromaDB persistent data - do not commit
 chroma_data/
 
 # Python

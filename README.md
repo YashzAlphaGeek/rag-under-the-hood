@@ -15,9 +15,9 @@ system from the ground up.
 
 At its core, RAG is a simple three-step pattern:
 
-1. **Retrieve** information — fetch relevant context from an external knowledge source (documents, a vector database, an API, etc.).
-2. **Add** it to the LLM's context — inject the retrieved information into the prompt alongside the user's question.
-3. **Generate** an answer — let the LLM produce a response grounded in that retrieved context.
+1. **Retrieve** information - fetch relevant context from an external knowledge source (documents, a vector database, an API, etc.).
+2. **Add** it to the LLM's context - inject the retrieved information into the prompt alongside the user's question.
+3. **Generate** an answer - let the LLM produce a response grounded in that retrieved context.
 
 In short: **Retrieve → Add → Generate**.
 
@@ -25,7 +25,7 @@ This pattern lets an LLM answer questions using knowledge it wasn't trained on, 
 
 ## The three components of a RAG system
 
-A full RAG system has three distinct pieces. Each does one job and only one job — a lot of early confusion comes from blurring "the model that embeds" with "the model that answers."
+A full RAG system has three distinct pieces. Each does one job and only one job - a lot of early confusion comes from blurring "the model that embeds" with "the model that answers."
 
 | Component          | Job                                     | Example                  |
 | ------------------ | --------------------------------------- | ------------------------ |
@@ -41,13 +41,13 @@ A **vector database** is a database purpose-built to store and query high-dimens
 
 They provide an efficient representation of complex data by focusing on:
 
-- **Dimensionality** — compressing rich content (text, images, audio) into fixed-length vectors.
-- **Uniformity** — every item lives in the same embedding space, making them directly comparable.
-- **Leveraging ML models** — embeddings are produced by trained models that capture meaning, not just keywords.
-- **Similarity search** — nearest-neighbor queries surface conceptually related items.
-- **Performance & scalability** — specialized indexes (HNSW, IVF, etc.) keep search fast over millions of vectors.
-- **Improved user experience** — results feel relevant, not just literal.
-- **Real-time retrieval** — low-latency lookups suitable for interactive apps.
+- **Dimensionality** - compressing rich content (text, images, audio) into fixed-length vectors.
+- **Uniformity** - every item lives in the same embedding space, making them directly comparable.
+- **Leveraging ML models** - embeddings are produced by trained models that capture meaning, not just keywords.
+- **Similarity search** - nearest-neighbor queries surface conceptually related items.
+- **Performance & scalability** - specialized indexes (HNSW, IVF, etc.) keep search fast over millions of vectors.
+- **Improved user experience** - results feel relevant, not just literal.
+- **Real-time retrieval** - low-latency lookups suitable for interactive apps.
 
 ### How vectors represent data
 
@@ -79,8 +79,8 @@ Question  ──►  Embed  ──►  Search  ──►  Retrieve  ──►  L
 A few practical rules of thumb:
 
 - Use the **same embedding model** across indexing and querying.
-- Favor embedding **quality over quantity** — a smaller set of well-chunked, high-quality embeddings usually beats a larger noisy set.
-- **Test retrieval separately** from generation — if the retriever returns the wrong chunks, no amount of prompt engineering will save the final answer.
+- Favor embedding **quality over quantity** - a smaller set of well-chunked, high-quality embeddings usually beats a larger noisy set.
+- **Test retrieval separately** from generation - if the retriever returns the wrong chunks, no amount of prompt engineering will save the final answer.
 
 ### Common use cases
 
@@ -95,9 +95,9 @@ A few practical rules of thumb:
 
 Modern embedding models are built on the **Transformer** architecture:
 
-- **Encoder** — turns input tokens into contextual representations.
-- **Self-attention** — lets each token attend to every other token to capture context.
-- **Decoder** — generates output tokens (used in generative LLMs; pure embedding models often use encoder-only variants).
+- **Encoder** - turns input tokens into contextual representations.
+- **Self-attention** - lets each token attend to every other token to capture context.
+- **Decoder** - generates output tokens (used in generative LLMs; pure embedding models often use encoder-only variants).
 
 ### Example: Chroma workflow
 

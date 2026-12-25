@@ -1,6 +1,6 @@
 """Document ingestion.
 
-Stable IDs + upsert means re-running this is safe and idempotent — no
+Stable IDs + upsert means re-running this is safe and idempotent - no
 duplicates, no silent appends.
 """
 from __future__ import annotations
@@ -57,7 +57,7 @@ SAMPLE_DOCUMENTS: List[SampleDoc] = [
             "A text embedding is a fixed-length numerical vector that captures the "
             "meaning of a piece of text. Similar sentences are mapped to nearby "
             "points in the embedding space, which is what makes semantic search "
-            "possible — the database compares vectors, not keywords."
+            "possible - the database compares vectors, not keywords."
         ),
         category="concept",
     ),
