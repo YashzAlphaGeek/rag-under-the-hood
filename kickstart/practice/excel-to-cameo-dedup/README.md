@@ -1,8 +1,6 @@
-# Practice: Excel -> Cameo requirement duplicate check
+# Excel -> Cameo requirement duplicate check
 
-Status: **planning** (code will land here in a later session).
-
-## Use case
+A production-shaped Hybrid RAG pre-import check for SysML requirements.
 
 > Before creating a new SysML requirement from Excel, search the
 > existing Cameo model for semantically similar requirements and
@@ -11,134 +9,194 @@ Status: **planning** (code will land here in a later session).
 The scenario: a systems engineer has an Excel sheet of candidate
 requirements (new intake, change request, migration from another
 tool). Each row might already exist in the Cameo model under slightly
-different wording - but a keyword search won't catch it. We want a
-fast semantic check *before* the requirements get imported, so the
-engineer can merge or reject duplicates up front instead of cleaning
-them up later.
+different wording. A keyword search won't catch it. A pure embedding
+search misses hard-token hits like `DTC-B1621` or `ACU-A3`. Hybrid
+retrieval (BM25 + vector) catches both ends.
 
-## Why this is interesting
-
-- **Duplicate requirements are the #1 hygiene problem** in large
-  Cameo/DOORS models - they fragment traceability, bloat reviews,
-  and hide inconsistencies.
-- **Keyword search already fails at scale.** Two requirements worded
-  by different authors (*"deployment within 30 ms"* vs *"activation
-  under 30 milliseconds"*) look the same semantically but share zero
-  high-signal tokens.
-- **Vector similarity + a threshold** solves this in ~100 lines. No
-  LLM needed, no reranking yet - this is a pure retrieval problem.
-
-## Flow (proposed)
-
-```
-Excel (candidates)          Cameo requirements (existing)
-    │                                │
-    │ pandas                         │ one-time export: SysML -> text
-    ▼                                ▼
-Per-row text              Embedding model (same on both sides)
-    │                                │
-    ▼                                ▼
-Query embedding      <----->   Vector store (ChromaDB)
-                                     │
-                                     │ top-K similarity search
-                                     ▼
-                           Threshold check (e.g. distance < 0.25)
-                                     │
-                                     ▼
-                     Duplicate report: per candidate ->
-                     [status, best_match_id, distance, cameo_text]
-```
-
-The report drives the engineer's decision - *merge*, *reject*, or
-*import as new*.
-
-## Inputs we will need
-
-- `data/cameo_requirements.csv` (or similar): the existing Cameo
-  requirements, one per row. Minimum columns: `req_id`, `text`.
-  For the practice we can hand-roll ~10-15 rows that mimic a real
-  airbag/ALKS backlog.
-- `data/new_candidates.xlsx`: the incoming batch. Same text column
-  shape, plus any Excel-side metadata the engineer cares about
-  (author, change request ID).
-
-## Outputs
-
-- Console summary: per candidate, the best match and its distance,
-  with a `LIKELY DUPLICATE` / `PROBABLY NEW` / `UNCERTAIN` label
-  driven by the distance threshold.
-- Optional: `report.csv` with the same information, so the engineer
-  can sort/filter in Excel.
-
-## Stack decisions
-
-| Decision | Choice | Reason |
-| -------- | ------ | ------ |
-| Framework | **LangChain** | matches `naive-rag-langchain/` for session continuity |
-| Embedding model | **`nomic-embed-text`** (Ollama) | keeps dependency parity with the first practice |
-| Vector store | **ChromaDB** (local, persistent) | same as naive-rag-langchain |
-| **Retrieval approach** | **Hybrid - LangChain `EnsembleRetriever`** fusing `BM25Retriever` + `Chroma.as_retriever()` | engineering requirements are riddled with codes (DTC-B1620, ACU-A3, signal names). BM25 nails the literal tokens; vectors handle paraphrased prose. `EnsembleRetriever` does the RRF-style fusion for us. |
-| Excel reader | `pandas` + `openpyxl` | - |
-| Duplicate threshold | hardcoded, tune at kickoff | make configurable only if we need it |
-
-### Why hybrid search is the right default here
-
-A requirement like *"log DTC-B1620 on deployment failure"* contains
-tokens an embedding model has no reason to privilege. An engineer who
-pastes *"should emit DTC B1620 when deploy fails"* into Excel will
-get a mediocre cosine match - but an *excellent* BM25 match on the
-shared token `dtc-b1620`. The sample CSV is deliberately seeded with
-such identifiers (part codes like `ACU-A3`, DTCs like `DTC-B1621`,
-signal names like `SteeringTorqueRequest`, ECU IDs like `ADAS-L1`) so
-the hybrid approach has something to pin down.
-
-## Things worth thinking about before we code
-
-1. **Threshold tuning is corpus-specific.** `0.25` is a plausible
-   starting point for `nomic-embed-text` cosine distance, but we may
-   want a `tune_threshold.py` helper that scans a labeled pair set
-   and plots precision/recall.
-2. **Bucketing by project / ASIL.** We may want to only compare an
-   incoming "airbag" requirement against existing "airbag"
-   requirements. Metadata filtering, same trick as
-   `advanced-rag/02-mbse-requirements/`.
-3. **What counts as a duplicate?** Pure semantic match? Semantic
-   match + same subsystem? Semantic match within the same ASIL?
-   Decide with a small labeled set *before* tuning the threshold.
-4. **Report format.** Console is fine for the practice, but if this
-   ever runs as a pre-import hook, think about how the output lands
-   in the reviewer's hands (CSV, Excel sheet with highlighted rows,
-   a GitHub-style PR comment, etc.).
-
-## Open questions (to resolve at kickoff)
-
-- [ ] Do we want LLM-based re-explanation *why* two reqs are
-      duplicates, or is the distance score enough for the engineer?
-- [ ] Do we want to persist the Cameo-side embeddings between runs
-      (yes - that's what makes the pre-import check fast)?
-- [ ] Do we want to detect duplicates *within* the incoming Excel
-      batch too, not just against the existing model?
-
-## When we start, the folder should look like
+## What this ships
 
 ```
 excel-to-cameo-dedup/
-├── README.md               <- this file, promoted to the real README
-├── requirements.txt
-├── ingest_cameo.py         <- read cameo_requirements.csv, embed, upsert
-├── check_candidates.py     <- read new_candidates.xlsx, search, report
+├── ingest_cameo.py          Read CSV -> embed -> upsert into ChromaDB.
+├── check_candidates.py      Read Excel -> hybrid-search -> label -> report.
 ├── data/
-│   ├── cameo_requirements.csv
-│   └── new_candidates.xlsx
-└── chroma_db/
+│   ├── cameo_requirements.csv    12 realistic MBSE requirements.
+│   └── new_candidates.xlsx       7 candidate rows that exercise all 3 labels.
+├── scripts/
+│   └── make_candidates_xlsx.py   Regenerate the xlsx when you edit the source list.
+├── tests/
+│   ├── test_ingest.py       Unit tests for the CSV loader.
+│   ├── test_classify.py     Unit tests for threshold -> label.
+│   └── test_end_to_end.py   Real Ollama + real Chroma integration tests.
+├── requirements.txt
+├── pytest.ini
+└── README.md                (this file)
 ```
 
-## How this fits the main repo's roadmap
+A single `report.csv` is produced each time `check_candidates.py` runs.
 
-This is still **Naive RAG** at the core - vector similarity + a
-threshold. It's a practical first step toward Advanced RAG
-(metadata-filtered search by project/ASIL) and eventually Agentic
-RAG (an agent that reviews a whole batch and files PRs).
+## Stack
 
-See the root [`README.md`](../../../README.md) for the full type
-progression.
+| Component | Choice |
+| --------- | ------ |
+| Framework | **LangChain** 1.x (EnsembleRetriever in `langchain-classic`, BM25Retriever in `langchain-community`) |
+| Embedding model | `nomic-embed-text` (served by local Ollama) |
+| Vector store | ChromaDB (local, persistent) |
+| Lexical scorer | BM25 via `rank_bm25` (wrapped by `BM25Retriever`) |
+| Fusion | `EnsembleRetriever(weights=[0.5, 0.5])` - Reciprocal Rank Fusion under the hood |
+| Excel reader | pandas + openpyxl |
+| Output | formatted console report + `report.csv` for Excel triage |
+
+## Why hybrid search?
+
+Engineering requirements are *riddled with codes*: part numbers (`ACU-A3`,
+`HPC-H3`, `CSA-F200`), DTCs (`DTC-B1620`, `DTC-B1621`, `DTC-P2A00`), ECU
+IDs (`ADAS-L1`, `TCU-G7`), and signal names (`SteeringTorqueRequest`,
+`GearState`, `VehicleSpeed`).
+
+- **Pure vector search** treats `DTC-B1621` as an opaque string and
+  ranks it no better than any other hyphenated token.
+- **Pure BM25** is blind to paraphrase - *"must deploy inside 30 ms"*
+  vs *"shall deploy within 30 milliseconds"* share no high-signal
+  tokens.
+
+`EnsembleRetriever` runs both and fuses their ranks, so either signal
+can win on its home turf. In the sample data, `CAND-002`
+(contains `DTC-B1621` verbatim) matches `REQ-SAF-0045` at distance
+`0.1488` because BM25 drags it into the top pool and vector cosine
+confirms it.
+
+## Prerequisites
+
+1. [Ollama](https://ollama.com/download) installed and running
+   (`ollama serve`).
+2. The embedding model pulled:
+   ```bash
+   ollama pull nomic-embed-text
+   ```
+
+## Install
+
+```bash
+cd kickstart/practice/excel-to-cameo-dedup
+python -m venv .venv
+.venv\Scripts\activate       # Windows
+# source .venv/bin/activate   # macOS / Linux
+pip install -r requirements.txt
+```
+
+## Run
+
+```bash
+# 1. Build (or refresh) the Cameo index from the CSV.
+python ingest_cameo.py
+# -> Collection 'cameo_requirements' at ./chroma_db now holds 12 requirements.
+
+# 2. Check the candidate requirements in data/new_candidates.xlsx.
+python check_candidates.py
+```
+
+### Expected output on the sample data
+
+```
+[LIKELY DUPLICATE]  CAND-001   (distance 0.1472)   -> REQ-SAF-0012
+[LIKELY DUPLICATE]  CAND-002   (distance 0.1488)   -> REQ-SAF-0045   (BM25 locks on DTC-B1621)
+[UNCERTAIN       ]  CAND-003   (distance 0.4869)   -> REQ-ADAS-0101
+[UNCERTAIN       ]  CAND-004   (distance 0.3058)   -> REQ-SAF-0046
+[LIKELY DUPLICATE]  CAND-005   (distance 0.2791)   -> REQ-INF-0007
+[PROBABLY NEW    ]  CAND-006   (distance 0.6217)   -> REQ-HMI-0021   (tachometer vs speedometer)
+[LIKELY DUPLICATE]  CAND-007   (distance 0.2455)   -> REQ-PWR-0033   (BM25 locks on GearState)
+
+Summary  |  LIKELY DUPLICATE: 4   UNCERTAIN: 2   PROBABLY NEW: 1
+```
+
+`report.csv` carries the same information in a format the reviewer
+can sort and filter in Excel.
+
+## Knobs you'll tune
+
+All live near the top of `check_candidates.py`:
+
+| Knob | Default | What it changes |
+| ---- | ------- | --------------- |
+| `TOP_K` | `3` | How many hits each retriever returns before fusion. |
+| `DUPLICATE_THRESHOLD` | `0.30` | Cosine distance under this -> `LIKELY DUPLICATE`. |
+| `UNCERTAIN_THRESHOLD` | `0.50` | Cosine distance between the two thresholds -> `UNCERTAIN`; above -> `PROBABLY NEW`. |
+| `ENSEMBLE_WEIGHTS` | `[0.5, 0.5]` | `[BM25 weight, vector weight]`. Push BM25 higher when your corpus is code-heavy, push vector higher when it's prose-heavy. |
+| `EMBEDDING_MODEL` | `nomic-embed-text` | Swap for any Ollama embedding model. Rerun `ingest_cameo.py` after swapping (vectors live in a model-specific space). |
+
+### Tuning thresholds
+
+Thresholds are **corpus-specific**. The defaults were picked against
+the shipped CSV using `nomic-embed-text`. To retune for your data:
+
+1. Hand-label a few known-duplicate and known-novel pairs.
+2. Score them with the current weights and look at the distance
+   distribution.
+3. Pick `DUPLICATE_THRESHOLD` to maximise precision on the
+   known-duplicates, and `UNCERTAIN_THRESHOLD` to catch the
+   borderline cases a human should see.
+
+## Updating the sample data
+
+The CSV is a plain file - edit it in any editor. The XLSX is a binary;
+to add or change candidates, edit the `CANDIDATES` list in
+`scripts/make_candidates_xlsx.py`, then run:
+
+```bash
+python scripts/make_candidates_xlsx.py
+```
+
+That rewrites `data/new_candidates.xlsx` from the Python source of truth.
+
+## Testing
+
+```bash
+pytest
+```
+
+- **Unit tests** (`test_ingest.py`, `test_classify.py`) run without
+  network and cover the CSV loader, threshold boundaries, truncation,
+  and Verdict immutability.
+- **Integration tests** (`test_end_to_end.py`) ingest the real CSV
+  into a `tmp_path` Chroma store and call the real Ollama. They
+  assert the three headline behaviours:
+    1. A paraphrased REQ-SAF-0012 lands as LIKELY DUPLICATE.
+    2. A novel tachometer requirement lands as PROBABLY NEW.
+    3. A candidate carrying `DTC-B1621` is BM25-boosted onto
+       REQ-SAF-0045.
+  These auto-skip when Ollama is not reachable.
+
+## Troubleshooting
+
+- **`ModuleNotFoundError: langchain_classic`** - LangChain >= 1.0
+  moved `EnsembleRetriever` into a separate package.
+  `pip install langchain-classic`.
+- **`No module named pytest`** - `pip install -r requirements.txt`
+  (pytest is listed there now).
+- **`The ChromaDB collection is empty`** - run `python ingest_cameo.py`
+  first.
+- **Everything shows `PROBABLY NEW`** - thresholds are tuned for
+  `nomic-embed-text`. If you swapped to another embedding model, the
+  distance distribution shifts and the thresholds need retuning.
+- **Deprecation warning about `langchain-community`** - expected
+  with LangChain 1.x; BM25Retriever hasn't been migrated to a
+  dedicated integration package yet. The deprecation is suppressed
+  in `pytest.ini` so the test output stays clean.
+
+## How this fits the main repo
+
+This practice is the **LangChain** incarnation of the hybrid retrieval
+pattern already implemented framework-free in
+[`advanced-rag/03-chunking-and-reranking/`](../../../advanced-rag/03-chunking-and-reranking/).
+Same idea, different ergonomics:
+
+| | Framework-free (module 03) | LangChain (this folder) |
+| --- | --- | --- |
+| BM25 | `rank_bm25` directly | `BM25Retriever.from_documents(...)` |
+| Vector search | `collection.query(query_texts=...)` | `Chroma.as_retriever(search_kwargs=...)` |
+| Fusion | Weighted normalized sum in `src/rerank.py` | `EnsembleRetriever(weights=[...])` (RRF under the hood) |
+
+See the root [`README.md`](../../../README.md) for the full RAG-type
+roadmap this slots into (Advanced RAG, with Agentic RAG as the next
+step up).
