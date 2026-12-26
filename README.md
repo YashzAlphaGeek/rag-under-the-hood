@@ -49,7 +49,7 @@ problem.
 | 2 | [`02-mbse-requirements/`](02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
 | 3 | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF-aware chunking + hybrid reranking (vector similarity fused with BM25 via weighted normalized scores). |
 | 4 | [`04-grounded-answers/`](04-grounded-answers/) | Local LLM (Ollama) generates answers with `[ARTIFACT-ID]` citations; a validator catches hallucinated citations. |
-| 5 | *tbd* | Governed retrieval-backed agent for Cameo model cleanup |
+| 5 | [`05-governed-agent/`](05-governed-agent/) | Governed agent loop: tool catalog, bounded step budget, duplicate-call detection, structured trace, fail-closed refusal. |
 
 Phase 1 is the plumbing on a generic corpus. Phase 2 is that same
 plumbing pointed at a realistic engineering corpus so the retrieval
@@ -64,6 +64,7 @@ reranking, grounded answers, and agent control on top.
 | 02 | [`02-mbse-requirements/`](02-mbse-requirements/) | Semantic retrieval over DOORS / SysML / ARXML / ASPICE artifacts with metadata filters and citations |
 | 03 | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF chunker, paragraph chunker, hybrid vector+BM25 reranking |
 | 04 | [`04-grounded-answers/`](04-grounded-answers/) | Augmented prompting, local Ollama LLM, cited answers, citation validation |
+| 05 | [`05-governed-agent/`](05-governed-agent/) | Tool-using agent, bounded step budget, structured trace, fail-closed refusal |
 
 ## What is RAG?
 
