@@ -70,15 +70,27 @@ The report drives the engineer's decision - *merge*, *reject*, or
 - Optional: `report.csv` with the same information, so the engineer
   can sort/filter in Excel.
 
-## Stack to decide at kickoff
+## Stack decisions
 
-| Decision | Options | Lean |
-| -------- | ------- | ---- |
-| Framework | LangChain (matches `naive-rag-langchain/`) or framework-free (matches the main repo) | **LangChain** for practice-session continuity |
-| Embedding model | `nomic-embed-text` (Ollama) or `all-MiniLM-L6-v2` (ONNX) | **nomic-embed-text** - keeps dependency parity with the first practice |
-| Vector store | ChromaDB (local) | ChromaDB |
-| Excel reader | `pandas` + `openpyxl` | pandas |
-| Duplicate threshold | Hardcoded (`< 0.25`) or configurable via CLI arg | start hardcoded, make configurable only if needed |
+| Decision | Choice | Reason |
+| -------- | ------ | ------ |
+| Framework | **LangChain** | matches `naive-rag-langchain/` for session continuity |
+| Embedding model | **`nomic-embed-text`** (Ollama) | keeps dependency parity with the first practice |
+| Vector store | **ChromaDB** (local, persistent) | same as naive-rag-langchain |
+| **Retrieval approach** | **Hybrid - LangChain `EnsembleRetriever`** fusing `BM25Retriever` + `Chroma.as_retriever()` | engineering requirements are riddled with codes (DTC-B1620, ACU-A3, signal names). BM25 nails the literal tokens; vectors handle paraphrased prose. `EnsembleRetriever` does the RRF-style fusion for us. |
+| Excel reader | `pandas` + `openpyxl` | - |
+| Duplicate threshold | hardcoded, tune at kickoff | make configurable only if we need it |
+
+### Why hybrid search is the right default here
+
+A requirement like *"log DTC-B1620 on deployment failure"* contains
+tokens an embedding model has no reason to privilege. An engineer who
+pastes *"should emit DTC B1620 when deploy fails"* into Excel will
+get a mediocre cosine match - but an *excellent* BM25 match on the
+shared token `dtc-b1620`. The sample CSV is deliberately seeded with
+such identifiers (part codes like `ACU-A3`, DTCs like `DTC-B1621`,
+signal names like `SteeringTorqueRequest`, ECU IDs like `ADAS-L1`) so
+the hybrid approach has something to pin down.
 
 ## Things worth thinking about before we code
 

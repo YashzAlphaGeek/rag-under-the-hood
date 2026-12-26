@@ -1,0 +1,11 @@
+langchain-core
+# Hybrid search in LangChain = EnsembleRetriever(BM25Retriever + vector retriever).
+# BM25Retriever ships in langchain-community.
+langchain-community
+langchain-ollama
+langchain-chroma
+chromadb
+pandas
+openpyxl
+# rank_bm25 is what BM25Retriever uses under the hood.
+rank_bm25
