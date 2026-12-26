@@ -306,6 +306,45 @@ collection = client.get_or_create_collection(
 
 so `distance` in every CLI output is cosine distance, and `similarity` is $1 - \text{distance}$.
 
+### Lexical retrieval: BM25
+
+Vector similarity is semantic, which makes it great at paraphrases and terrible at exact-token match. A query like *"DTC-B1620"*, *"REQ-SAF-0012"*, or *"ACU-A3"* is just an opaque string to an embedding model - it has no reason to prefer the exact token over something semantically close. But engineering text is **riddled with codes** (part numbers, DTCs, signal names, requirement IDs, ARXML component short-names) where the exact token *is* the answer.
+
+**BM25** (Best Matching 25) is the classical lexical scorer that fills that gap. It is a bag-of-words extension of TF-IDF:
+
+- **Term frequency saturates** - seeing a term 10 times isn't 10x better than seeing it twice.
+- **Length normalization** - long documents don't get a free boost from containing more tokens.
+- **Inverse document frequency** - rare terms count more than common ones.
+
+$$
+\text{BM25}(q, d) = \sum_{t \in q} \; \text{IDF}(t) \cdot \frac{f(t, d)\,(k_1 + 1)}{f(t, d) + k_1 \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}
+$$
+
+Zero machine learning. Pure counting. Fast, interpretable, and brutally effective on exact-ID queries - exactly what embeddings struggle with.
+
+### Hybrid retrieval: BM25 + vector
+
+Pure vector: strong at semantics, blind to IDs.  
+Pure BM25: strong at IDs, blind to paraphrase.
+
+**Hybrid retrieval** runs both rankers and fuses their results. Two standard recipes:
+
+- **Reciprocal Rank Fusion (RRF)** - sum $\frac{1}{k + \text{rank}_i}$ across rankers. Scale-free; ignores score magnitudes entirely.
+- **Weighted normalized sum** - normalize each ranker's scores to $[0, 1]$, then weighted-sum. Tunable, explicit about which signal wins.
+
+Where this shows up in the repo:
+
+| Where | How |
+| ----- | --- |
+| [`advanced-rag/03-chunking-and-reranking/`](advanced-rag/03-chunking-and-reranking/) | Framework-free: `src/rerank.py` fuses `rank_bm25` scores with the cosine similarities from ChromaDB via a weighted normalized sum. |
+| [`kickstart/practice/excel-to-cameo-dedup/`](kickstart/practice/excel-to-cameo-dedup/) | LangChain idiom: `EnsembleRetriever(retrievers=[BM25Retriever, vector_retriever], weights=[0.5, 0.5])` wraps the same fusion behind one object. |
+
+**When to reach for hybrid retrieval:**
+
+- Your corpus contains codes, IDs, acronyms, or jargon the embedding model wasn't trained on (DOORS requirement IDs, DTCs, part numbers, ARXML component names).
+- Users sometimes query by exact term (*"REQ-SAF-0012"*) and sometimes by description (*"airbag deployment timing"*).
+- Pure vector search returns semantically-close but obviously-wrong top hits for identifier-heavy queries.
+
 ### RAG pipeline with a vector database
 
 **Indexing pipeline:**
