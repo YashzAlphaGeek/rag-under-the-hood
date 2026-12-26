@@ -79,6 +79,33 @@ In short: **Retrieve → Add → Generate**.
 
 This pattern lets an LLM answer questions using knowledge it wasn't trained on, stay up to date with changing information, and ground its responses in verifiable sources.
 
+## Types of RAG
+
+The literature (and marketing) uses many names for RAG variants. In practice almost all of them are combinations of four patterns, ordered here from the simplest to the most capable.
+
+| Type | What it adds | Where it lives in this repo |
+| ---- | ------------ | --------------------------- |
+| **Naive (Vanilla) RAG** | The textbook three-step loop: embed → store → retrieve top-K → stuff into prompt → generate. One retrieval, one LLM call, no filtering. | Module **01** - the primitive. |
+| **Advanced RAG** | Adds pre-retrieval (query rewriting, HyDE, multi-query), smarter retrieval (hybrid dense+sparse, domain-aware chunking), and post-retrieval (reranking, metadata filtering, context compression) around the same core. | Module **02** (metadata filters, citations) and Module **03** (ReqIF chunker + hybrid vector/BM25 rerank). |
+| **Modular RAG** | Treats every stage as a swappable component in a pipeline, so you can plug in a different retriever, reranker, generator, or validator without rewriting the system. The modularity *is* the architecture. | The `01 → 02 → 03 → 04 → 05` folder structure *is* a modular RAG. Each module ships its own retriever, chunker, or prompt builder behind a shared contract. |
+| **Agentic RAG** | An LLM-driven agent decides *when* to retrieve, *which* filters to apply, and *when to stop*. Supports multi-step reasoning over the corpus (*"find all airbag requirements → check which are covered by this SysML block → report the gaps"*) and lets the retriever be one tool among several. | Module **05** - the governed agent on top of 01-04. |
+
+A few other variants you will see in the wild - **not** in this repo, called out for orientation:
+
+- **Hybrid RAG** - combines dense (vector) and sparse (BM25 / TF-IDF) retrieval. Module 03 does this at the reranking stage.
+- **GraphRAG** - retrieval over a knowledge graph instead of (or alongside) a vector index. Microsoft's naming; useful when relationships matter more than raw similarity.
+- **Self-RAG / Corrective RAG (CRAG)** - the model critiques its own retrieval and generation, retries, or falls back to web search when confidence is low.
+- **Multi-modal RAG** - the corpus and queries include images, audio, or video, not just text.
+
+### How to pick a flavour
+
+| If your situation is... | Start with... |
+| ----------------------- | ------------- |
+| "Can I even do RAG on this content?" | Naive RAG - validate the premise with the cheapest possible setup. |
+| Retrieval returns technically-relevant but unhelpful chunks | Advanced RAG - add chunking, filtering, and/or reranking. |
+| You want to swap LLMs or vector DBs without rewriting the system | Modular RAG - introduce clean contracts between stages. |
+| A single retrieval can't answer the question; you need to plan multiple lookups | Agentic RAG - give the LLM tools and a loop. |
+
 ## The three components of a RAG system
 
 A full RAG system has three distinct pieces. Each does one job and only one job - a lot of early confusion comes from blurring "the model that embeds" with "the model that answers."
