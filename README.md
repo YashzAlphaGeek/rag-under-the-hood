@@ -43,13 +43,29 @@ problem.
 
 ## Scope
 
+Folders are grouped by the **RAG type** each module demonstrates. The
+grouping itself is a worked example of **Modular RAG** - every layer is
+a standalone, swappable component.
+
+```
+rag-under-the-hood/
+├── naive-rag/        <- the textbook primitive
+│   └── 01-chromadb-foundations/
+├── advanced-rag/     <- retrieval + generation optimizations
+│   ├── 02-mbse-requirements/
+│   ├── 03-chunking-and-reranking/
+│   └── 04-grounded-answers/
+└── agentic-rag/      <- LLM-driven multi-step reasoning
+    └── 05-governed-agent/
+```
+
 | Phase | Module | Goal |
 | ----- | ------ | ---- |
-| 1 | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
-| 2 | [`02-mbse-requirements/`](02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
-| 3 | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF-aware chunking + hybrid reranking (vector similarity fused with BM25 via weighted normalized scores). |
-| 4 | [`04-grounded-answers/`](04-grounded-answers/) | Local LLM (Ollama) generates answers with `[ARTIFACT-ID]` citations; a validator catches hallucinated citations. |
-| 5 | [`05-governed-agent/`](05-governed-agent/) | Governed agent loop: tool catalog, bounded step budget, duplicate-call detection, structured trace, fail-closed refusal. |
+| 1 | [`naive-rag/01-chromadb-foundations/`](naive-rag/01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
+| 2 | [`advanced-rag/02-mbse-requirements/`](advanced-rag/02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
+| 3 | [`advanced-rag/03-chunking-and-reranking/`](advanced-rag/03-chunking-and-reranking/) | ReqIF-aware chunking + hybrid reranking (vector similarity fused with BM25 via weighted normalized scores). |
+| 4 | [`advanced-rag/04-grounded-answers/`](advanced-rag/04-grounded-answers/) | Local LLM (Ollama) generates answers with `[ARTIFACT-ID]` citations; a validator catches hallucinated citations. |
+| 5 | [`agentic-rag/05-governed-agent/`](agentic-rag/05-governed-agent/) | Governed agent loop: tool catalog, bounded step budget, duplicate-call detection, structured trace, fail-closed refusal. |
 
 Phase 1 is the plumbing on a generic corpus. Phase 2 is that same
 plumbing pointed at a realistic engineering corpus so the retrieval
@@ -58,13 +74,13 @@ reranking, grounded answers, and agent control on top.
 
 ## Modules
 
-| # | Module | What you learn |
-| - | ------ | -------------- |
-| 01 | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Embeddings, ChromaDB, semantic search |
-| 02 | [`02-mbse-requirements/`](02-mbse-requirements/) | Semantic retrieval over DOORS / SysML / ARXML / ASPICE artifacts with metadata filters and citations |
-| 03 | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF chunker, paragraph chunker, hybrid vector+BM25 reranking |
-| 04 | [`04-grounded-answers/`](04-grounded-answers/) | Augmented prompting, local Ollama LLM, cited answers, citation validation |
-| 05 | [`05-governed-agent/`](05-governed-agent/) | Tool-using agent, bounded step budget, structured trace, fail-closed refusal |
+| # | Module | RAG type | What you learn |
+| - | ------ | -------- | -------------- |
+| 01 | [`naive-rag/01-chromadb-foundations/`](naive-rag/01-chromadb-foundations/) | Naive | Embeddings, ChromaDB, semantic search |
+| 02 | [`advanced-rag/02-mbse-requirements/`](advanced-rag/02-mbse-requirements/) | Advanced | Semantic retrieval over DOORS / SysML / ARXML / ASPICE artifacts with metadata filters and citations |
+| 03 | [`advanced-rag/03-chunking-and-reranking/`](advanced-rag/03-chunking-and-reranking/) | Advanced | ReqIF chunker, paragraph chunker, hybrid vector+BM25 reranking |
+| 04 | [`advanced-rag/04-grounded-answers/`](advanced-rag/04-grounded-answers/) | Advanced | Augmented prompting, local Ollama LLM, cited answers, citation validation |
+| 05 | [`agentic-rag/05-governed-agent/`](agentic-rag/05-governed-agent/) | Agentic | Tool-using agent, bounded step budget, structured trace, fail-closed refusal |
 
 ## What is RAG?
 
@@ -86,10 +102,10 @@ The literature (and marketing) uses many names for RAG variants. In practice alm
 
 | Type | What it adds | Where it lives in this repo |
 | ---- | ------------ | --------------------------- |
-| **Naive (Vanilla) RAG** | The textbook three-step loop: embed → store → retrieve top-K → stuff into prompt → generate. One retrieval, one LLM call, no filtering. | Module **01** - the primitive. |
-| **Advanced RAG** | Adds pre-retrieval (query rewriting, HyDE, multi-query), smarter retrieval (hybrid dense+sparse, domain-aware chunking), and post-retrieval (reranking, metadata filtering, context compression) around the same core. | Module **02** (metadata filters, citations) and Module **03** (ReqIF chunker + hybrid vector/BM25 rerank). |
-| **Modular RAG** | Treats every stage as a swappable component in a pipeline, so you can plug in a different retriever, reranker, generator, or validator without rewriting the system. The modularity *is* the architecture. | The `01 → 02 → 03 → 04 → 05` folder structure *is* a modular RAG. Each module ships its own retriever, chunker, or prompt builder behind a shared contract. |
-| **Agentic RAG** | An LLM-driven agent decides *when* to retrieve, *which* filters to apply, and *when to stop*. Supports multi-step reasoning over the corpus (*"find all airbag requirements → check which are covered by this SysML block → report the gaps"*) and lets the retriever be one tool among several. | Module **05** - the governed agent on top of 01-04. |
+| **Naive (Vanilla) RAG** | The textbook three-step loop: embed → store → retrieve top-K → stuff into prompt → generate. One retrieval, one LLM call, no filtering. | [`naive-rag/`](naive-rag/) - module 01, the primitive. |
+| **Advanced RAG** | Adds pre-retrieval (query rewriting, HyDE, multi-query), smarter retrieval (hybrid dense+sparse, domain-aware chunking), post-retrieval (reranking, metadata filtering, context compression), and grounded generation (strict system prompts, citation validation). | [`advanced-rag/`](advanced-rag/) - modules 02 (metadata filters), 03 (ReqIF chunker + hybrid vector/BM25 rerank), and 04 (augmented prompt + citation validator). |
+| **Modular RAG** | Treats every stage as a swappable component in a pipeline, so you can plug in a different retriever, reranker, generator, or validator without rewriting the system. The modularity *is* the architecture. | The `naive-rag / advanced-rag / agentic-rag` folder split *is* a modular RAG. Each module behind that split is a standalone layer behind a shared contract. |
+| **Agentic RAG** | An LLM-driven agent decides *when* to retrieve, *which* filters to apply, and *when to stop*. Supports multi-step reasoning over the corpus (*"find all airbag requirements → check which are covered by this SysML block → report the gaps"*) and lets the retriever be one tool among several. | [`agentic-rag/`](agentic-rag/) - module 05, the governed agent on top of 01-04. |
 
 A few other variants you will see in the wild - **not** in this repo, called out for orientation:
 
