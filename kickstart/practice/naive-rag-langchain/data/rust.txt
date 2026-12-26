@@ -1,0 +1,2 @@
+Rust is a programming language focused on
+memory safety and performance.

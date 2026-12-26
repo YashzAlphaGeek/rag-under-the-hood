@@ -1,0 +1,2 @@
+Java is a programming language commonly used
+for enterprise applications and backend development.
