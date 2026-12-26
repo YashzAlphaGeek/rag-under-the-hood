@@ -45,11 +45,11 @@ problem.
 
 | Phase | Module | Goal |
 | ----- | ------ | ---- |
-| **1 (done)** | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
-| **2 (done)** | [`02-mbse-requirements/`](02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
-| **3 (done)** | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF-aware chunking + hybrid reranking (vector similarity fused with BM25 via weighted normalized scores). |
-| **4 (done)** | [`04-grounded-answers/`](04-grounded-answers/) | Local LLM (Ollama) generates answers with `[ARTIFACT-ID]` citations; a validator catches hallucinated citations. |
-| 5 (next) | *tbd* | Governed retrieval-backed agent for Cameo model cleanup |
+| 1 | [`01-chromadb-foundations/`](01-chromadb-foundations/) | Text → embeddings → ChromaDB → semantic retrieval. The primitive. |
+| 2 | [`02-mbse-requirements/`](02-mbse-requirements/) | Same primitive applied to DOORS / SysML / ARXML / ASPICE artifacts, with metadata filtering and citation-ready output. |
+| 3 | [`03-chunking-and-reranking/`](03-chunking-and-reranking/) | ReqIF-aware chunking + hybrid reranking (vector similarity fused with BM25 via weighted normalized scores). |
+| 4 | [`04-grounded-answers/`](04-grounded-answers/) | Local LLM (Ollama) generates answers with `[ARTIFACT-ID]` citations; a validator catches hallucinated citations. |
+| 5 | *tbd* | Governed retrieval-backed agent for Cameo model cleanup |
 
 Phase 1 is the plumbing on a generic corpus. Phase 2 is that same
 plumbing pointed at a realistic engineering corpus so the retrieval
