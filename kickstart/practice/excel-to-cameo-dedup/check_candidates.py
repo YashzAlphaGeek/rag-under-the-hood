@@ -13,6 +13,32 @@ Each candidate ends up labelled LIKELY DUPLICATE / UNCERTAIN / PROBABLY
 NEW by thresholding the cosine distance between the candidate and the
 hybrid top-1 match. Report lands on the console AND as report.csv for
 the reviewer to triage in Excel.
+
+References
+----------
+Hybrid retrieval / RAG survey:
+    Gao et al., "Retrieval-Augmented Generation for Large Language
+    Models: A Survey" (2023/2024). https://arxiv.org/abs/2312.10997
+BM25 / Okapi (the lexical scorer BM25Retriever wraps):
+    Robertson & Zaragoza, "The Probabilistic Relevance Framework:
+    BM25 and Beyond" (Foundations and Trends in IR, 2009).
+    https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf
+Reciprocal Rank Fusion (what EnsembleRetriever uses internally):
+    Cormack, Clarke, Buettcher, "Reciprocal Rank Fusion outperforms
+    Condorcet and individual Rank Learning Methods" (SIGIR 2009).
+    https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf
+LangChain EnsembleRetriever:
+    https://python.langchain.com/docs/how_to/ensemble_retriever/
+    https://github.com/langchain-ai/langchain
+rank_bm25 (what BM25Retriever calls into):
+    https://github.com/dorianbrown/rank_bm25
+ChromaDB:
+    https://docs.trychroma.com/
+    https://github.com/chroma-core/chroma
+Books:
+    "Hands-On Large Language Models" - Alammar & Grootendorst
+    (O'Reilly, 2024). Chapter on hybrid search + reranking.
+    https://github.com/HandsOnLLM/Hands-On-Large-Language-Models
 """
 from __future__ import annotations
 

@@ -200,3 +200,40 @@ Same idea, different ergonomics:
 See the root [`README.md`](../../../README.md) for the full RAG-type
 roadmap this slots into (Advanced RAG, with Agentic RAG as the next
 step up).
+
+## References
+
+Pinned alongside the code at the top of `ingest_cameo.py` and
+`check_candidates.py`; mirrored here for discoverability.
+
+### Papers
+
+- **Gao et al.** - *"Retrieval-Augmented Generation for Large Language Models: A Survey"* (2023/2024). The canonical map of the RAG design space.  
+  <https://arxiv.org/abs/2312.10997>
+- **Robertson & Zaragoza** - *"The Probabilistic Relevance Framework: BM25 and Beyond"* (Foundations and Trends in IR, 2009). Where the BM25 formula on this page comes from.  
+  <https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf>
+- **Cormack, Clarke, Buettcher** - *"Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods"* (SIGIR 2009). The fusion method `EnsembleRetriever` uses under the hood.  
+  <https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf>
+- **Nussbaum et al.** - *"Nomic Embed: Training a Reproducible Long Context Text Embedder"* (2024). The embedding model this practice uses.  
+  <https://arxiv.org/abs/2402.01613>
+
+### Books
+
+- **Jay Alammar & Maarten Grootendorst** - *"Hands-On Large Language Models"* (O'Reilly, 2024). Chapters on dense + sparse retrieval and hybrid search.  
+  <https://github.com/HandsOnLLM/Hands-On-Large-Language-Models>
+- **Lewis Tunstall, Leandro von Werra, Thomas Wolf** - *"Natural Language Processing with Transformers"* (O'Reilly, 2022). Transformer + embedding fundamentals the retriever sits on top of.  
+  <https://github.com/nlp-with-transformers/notebooks>
+
+### Source repositories
+
+- LangChain - <https://github.com/langchain-ai/langchain>
+- LangChain-Chroma integration - <https://github.com/langchain-ai/langchain-chroma>
+- ChromaDB - <https://github.com/chroma-core/chroma>
+- Ollama - <https://github.com/ollama/ollama>
+- `rank_bm25` (what `BM25Retriever` wraps) - <https://github.com/dorianbrown/rank_bm25>
+
+### Project docs
+
+- EnsembleRetriever how-to - <https://python.langchain.com/docs/how_to/ensemble_retriever/>
+- LangChain Chroma vector store - <https://python.langchain.com/docs/integrations/vectorstores/chroma/>
+- `nomic-embed-text` on Ollama - <https://ollama.com/library/nomic-embed-text>

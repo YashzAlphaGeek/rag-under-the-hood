@@ -3,6 +3,28 @@
 Reads data/cameo_requirements.csv, embeds each requirement with the
 local Ollama model, and upserts into a persistent collection. Rerunning
 is safe: documents are upserted by `req_id`, so duplicates cannot stack.
+
+References
+----------
+nomic-embed-text (the embedding model):
+    Nussbaum et al., "Nomic Embed: Training a Reproducible Long Context
+    Text Embedder" (2024). https://arxiv.org/abs/2402.01613
+    Ollama library page: https://ollama.com/library/nomic-embed-text
+LangChain Chroma integration:
+    https://python.langchain.com/docs/integrations/vectorstores/chroma/
+    https://github.com/langchain-ai/langchain-chroma
+ChromaDB:
+    https://docs.trychroma.com/   https://github.com/chroma-core/chroma
+Ollama (local model serving):
+    https://ollama.com/            https://github.com/ollama/ollama
+Books:
+    "Hands-On Large Language Models" - Alammar & Grootendorst
+    (O'Reilly, 2024). Chapters on embeddings and vector stores.
+    https://github.com/HandsOnLLM/Hands-On-Large-Language-Models
+    "Natural Language Processing with Transformers" - Tunstall,
+    von Werra, Wolf (O'Reilly, 2022). Transformer + embedding
+    fundamentals.
+    https://github.com/nlp-with-transformers/notebooks
 """
 from __future__ import annotations
 
